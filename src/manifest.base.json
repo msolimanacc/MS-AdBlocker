@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "MS-AdBlocker",
+  "version": "1.0.0",
+  "description": "Blocks banner ads, popups, video ads, trackers, and cookie annoyances across all websites with a clean visual picker and filtering log.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "MS-AdBlocker",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "tabs",
+    "scripting",
+    "webRequest",
+    "contextMenus",
+    "alarms",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/cosmetic.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_ads",
+        "enabled": true,
+        "path": "rules/ruleset_ads.json"
+      },
+      {
+        "id": "ruleset_privacy",
+        "enabled": true,
+        "path": "rules/ruleset_privacy.json"
+      },
+      {
+        "id": "ruleset_annoyances",
+        "enabled": true,
+        "path": "rules/ruleset_annoyances.json"
+      },
+      {
+        "id": "ruleset_security",
+        "enabled": true,
+        "path": "rules/ruleset_security.json"
+      },
+      {
+        "id": "ruleset_social",
+        "enabled": false,
+        "path": "rules/ruleset_social.json"
+      }
+    ]
+  }
+}

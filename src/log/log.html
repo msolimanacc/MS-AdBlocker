@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MS-AdBlocker — Filtering Log</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="log.css">
+</head>
+<body>
+  <header class="log-header">
+    <div class="log-brand">
+      <img src="../icons/icon-32.png" alt="MS-AdBlocker" width="24" height="24">
+      <h1>Filtering Log</h1>
+    </div>
+
+    <div class="toolbar">
+      <select id="tabFilter" class="ctrl-select" aria-label="Filter by tab">
+        <option value="all">All Tabs</option>
+      </select>
+
+      <select id="typeFilter" class="ctrl-select" aria-label="Filter by resource type">
+        <option value="all">All Types</option>
+        <option value="script">script</option>
+        <option value="image">image</option>
+        <option value="xmlhttprequest">xmlhttprequest</option>
+        <option value="sub_frame">sub_frame</option>
+        <option value="stylesheet">stylesheet</option>
+        <option value="media">media</option>
+        <option value="cosmetic">cosmetic</option>
+        <option value="scriptlet">scriptlet</option>
+        <option value="other">other</option>
+      </select>
+
+      <input id="searchInput" type="search" class="ctrl-search" placeholder="Search URL, domain, or rule…">
+
+      <button id="pauseStreamBtn" class="btn btn-sm">Pause</button>
+      <button id="clearLogBtn" class="btn btn-sm btn-danger">Clear</button>
+    </div>
+  </header>
+
+  <div class="chips-bar">
+    <button class="chip active" data-status="all">All</button>
+    <button class="chip" data-status="blocked">Blocked</button>
+    <button class="chip" data-status="allowed">Allowed</button>
+    <button class="chip" data-status="cosmetic">Cosmetic</button>
+    <button class="chip" data-status="scriptlet">Scriptlet</button>
+    <span id="entryCount" class="entry-count">0 entries</span>
+  </div>
+
+  <main class="log-main">
+    <div class="table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Type</th>
+            <th>Site</th>
+            <th>Request / Rule</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state hidden">No filtering events match your current filters.</div>
+    </div>
+
+    <aside id="detailDrawer" class="detail-drawer hidden" aria-label="Event details">
+      <div class="drawer-head">
+        <strong>Request Details</strong>
+        <button id="closeDrawerBtn" class="btn btn-sm">Close</button>
+      </div>
+      <div id="drawerContent" class="drawer-body"></div>
+      <div id="drawerActions" class="drawer-actions"></div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script type="module" src="log.js"></script>
+</body>
+</html>

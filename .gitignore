@@ -1,0 +1,9 @@
+dist/
+filters/cache/
+src/rules/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+*.log

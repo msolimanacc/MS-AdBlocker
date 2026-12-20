@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MS-AdBlocker</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../icons/icon-32.png" alt="MS-AdBlocker" width="22" height="22">
+      <span>MS-AdBlocker</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="globalPauseBtn" class="icon-btn" title="Pause / Resume all protection" aria-label="Pause or resume all protection">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 2v10"></path>
+          <path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path>
+        </svg>
+      </button>
+      <button id="openSettingsTopBtn" class="icon-btn" title="Settings" aria-label="Open Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="popup-body">
+    <div id="permBanner" class="perm-banner hidden">
+      <strong>Site access required</strong>
+      <span>Grant permission so MS-AdBlocker can block ads and trackers across all websites.</span>
+      <button id="grantPermBtn" class="btn btn-primary btn-sm">Grant all-sites permission</button>
+    </div>
+
+    <section class="hero">
+      <div id="siteHost" class="site-host">Loading…</div>
+      <button id="shieldToggle" class="shield-toggle active" aria-label="Toggle protection on this site">
+        <span class="shield-ring">
+          <svg id="shieldSvg" viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">
+            <path d="M32 4L56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13L32 4z" fill="currentColor"/>
+            <path id="shieldGlyph" d="M22 33l7 7 14-15" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+      <div id="statusText" class="status-text">Protection is enabled</div>
+      <div id="reloadBanner" class="reload-banner hidden">
+        <span>Reload page to apply change</span>
+        <button id="reloadPageBtn" class="btn btn-primary btn-sm">Reload</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div id="pageBlocked" class="stat-value">0</div>
+        <div class="stat-label">Blocked on this page</div>
+      </div>
+      <div class="stat-card">
+        <div id="totalBlocked" class="stat-value">0</div>
+        <div class="stat-label">Total blocked</div>
+      </div>
+    </section>
+
+    <nav class="action-list" aria-label="Quick actions">
+      <button id="pickerBtn" class="action-row">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          </svg>
+        </span>
+        <span class="action-label">Block ads on this website</span>
+        <span class="chevron">&rsaquo;</span>
+      </button>
+
+      <button id="logBtn" class="action-row">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+          </svg>
+        </span>
+        <span class="action-label">Open Filtering Log</span>
+        <span class="chevron">&rsaquo;</span>
+      </button>
+
+      <button id="pauseTempBtn" class="action-row">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </span>
+        <span id="pauseTempLabel" class="action-label">Pause for 30 seconds</span>
+        <span class="chevron">&rsaquo;</span>
+      </button>
+
+      <button id="optionsBtn" class="action-row">
+        <span class="action-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path>
+          </svg>
+        </span>
+        <span class="action-label">Settings</span>
+        <span class="chevron">&rsaquo;</span>
+      </button>
+    </nav>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

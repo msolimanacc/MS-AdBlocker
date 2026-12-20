@@ -1,0 +1,18 @@
+{
+  "domains": {
+    "youtube.com": [
+      { "name": "youtube-ad-skip", "args": [] },
+      { "name": "json-prune", "args": ["adPlacements playerAds adSlots"] }
+    ],
+    "m.youtube.com": [
+      { "name": "youtube-ad-skip", "args": [] },
+      { "name": "json-prune", "args": ["adPlacements playerAds adSlots"] }
+    ],
+    "*": [
+      { "name": "set-constant", "args": ["canRunAds", "true"] },
+      { "name": "set-constant", "args": ["adblockDetected", "false"] },
+      { "name": "set-constant", "args": ["isAdBlockActive", "false"] },
+      { "name": "prevent-window-open", "args": ["popads|popcash|propellerads|adsterra|doubleclick"] }
+    ]
+  }
+}

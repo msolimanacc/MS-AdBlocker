@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MS-AdBlocker — Settings</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="../icons/icon-48.png" alt="MS-AdBlocker" width="28" height="28">
+        <div>
+          <div class="brand-name">MS-AdBlocker</div>
+          <div class="brand-sub">Cross-Browser MV3</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Settings sections">
+        <button class="nav-item active" data-tab="general">General</button>
+        <button class="nav-item" data-tab="filters">Filters</button>
+        <button class="nav-item" data-tab="stealth">Stealth Mode</button>
+        <button class="nav-item" data-tab="allowlist">Allowlist</button>
+        <button class="nav-item" data-tab="userrules">User Rules</button>
+        <button class="nav-item" data-tab="about">About</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="openLogBtn" class="btn" style="width:100%;">Open Filtering Log</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="permBanner" class="perm-banner hidden" style="margin-bottom:18px;">
+        <strong>All-sites permission required</strong>
+        <span>Firefox requires your permission so MS-AdBlocker can filter ads, hide banners, and strip tracking parameters across all websites.</span>
+        <div>
+          <button id="grantPermBtn" class="btn btn-primary btn-sm">Grant all-sites permission</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- GENERAL -->
+      <section id="tab-general" class="panel">
+        <h1>General</h1>
+        <p class="subtitle">Manage global protection, appearance, statistics, and backups.</p>
+
+        <div class="card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Enable protection</div>
+              <div class="setting-desc">Blocks ads, trackers, popups, and annoyances on all websites.</div>
+            </div>
+            <label class="switch">
+              <input id="globalEnabledToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Show blocked counter on icon badge</div>
+              <div class="setting-desc">Display the number of blocked items for the active tab.</div>
+            </div>
+            <label class="switch">
+              <input id="showBadgeToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Theme</div>
+              <div class="setting-desc">Choose light, dark, or match your system preference.</div>
+            </div>
+            <select id="themeSelect" class="select-input">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
+
+        <h2>Statistics</h2>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div id="statTotal" class="stat-num">0</div>
+            <div class="stat-lbl">Total blocked</div>
+          </div>
+          <div class="stat-box">
+            <div id="statToday" class="stat-num">0</div>
+            <div class="stat-lbl">Blocked today</div>
+          </div>
+          <div class="stat-box">
+            <div id="statNetwork" class="stat-num">0</div>
+            <div class="stat-lbl">Network requests</div>
+          </div>
+          <div class="stat-box">
+            <div id="statCosmetic" class="stat-num">0</div>
+            <div class="stat-lbl">Cosmetic &amp; scriptlets</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="exportBtn" class="btn">Export settings (.json)</button>
+          <button id="importBtn" class="btn">Import settings</button>
+          <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+          <button id="resetStatsBtn" class="btn btn-danger">Reset statistics</button>
+        </div>
+      </section>
+
+      <!-- FILTERS -->
+      <section id="tab-filters" class="panel hidden">
+        <h1>Filters</h1>
+        <p class="subtitle">Enable or disable compiled official AdGuard filter categories. Changes apply immediately.</p>
+        <div id="filtersContainer" class="filters-container"></div>
+      </section>
+
+      <!-- STEALTH -->
+      <section id="tab-stealth" class="panel hidden">
+        <h1>Stealth Mode</h1>
+        <p class="subtitle">Protect your privacy from cross-site tracking and fingerprinting parameters.</p>
+
+        <div class="card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Strip tracking URL parameters</div>
+              <div class="setting-desc">Automatically removes <code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>, <code>msclkid</code>, and similar tracking tags from URLs.</div>
+            </div>
+            <label class="switch">
+              <input id="stealthParamsToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Hide Referer from third parties</div>
+              <div class="setting-desc">Removes the <code>Referer</code> header on cross-site resource requests.</div>
+            </div>
+            <label class="switch">
+              <input id="stealthRefererToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Send Do-Not-Track &amp; Global Privacy Control</div>
+              <div class="setting-desc">Adds <code>DNT: 1</code> and <code>Sec-GPC: 1</code> headers to outgoing requests.</div>
+            </div>
+            <label class="switch">
+              <input id="stealthDntToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block ping / beacon trackers</div>
+              <div class="setting-desc">Blocks third-party <code>navigator.sendBeacon</code> and hyperlink audit pings.</div>
+            </div>
+            <label class="switch">
+              <input id="stealthPingToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALLOWLIST -->
+      <section id="tab-allowlist" class="panel hidden">
+        <h1>Allowlist</h1>
+        <p class="subtitle">Websites added here are excluded from ad blocking and cosmetic filtering.</p>
+
+        <div class="card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Invert allowlist</div>
+              <div class="setting-desc">When enabled, MS-AdBlocker only blocks ads on the domains listed below.</div>
+            </div>
+            <label class="switch">
+              <input id="invertAllowlistToggle" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <form id="allowlistForm" class="add-row">
+          <input id="allowlistInput" type="text" class="text-input" placeholder="example.com" autocomplete="off">
+          <button type="submit" class="btn btn-primary">Add domain</button>
+        </form>
+
+        <div id="allowlistContainer" class="card list-card"></div>
+      </section>
+
+      <!-- USER RULES -->
+      <section id="tab-userrules" class="panel hidden">
+        <h1>User Rules</h1>
+        <p class="subtitle">Add custom AdGuard/ABP network, cosmetic, or scriptlet rules. Changes apply immediately.</p>
+
+        <div class="syntax-bar">
+          <code>||ads.example.com^</code>
+          <code>@@||trusted.com^</code>
+          <code>example.com##.banner</code>
+          <code>example.com#@#.keep</code>
+          <code>example.com#?#.card:has-text(Sponsored)</code>
+        </div>
+
+        <textarea id="userRulesInput" class="rules-editor" spellcheck="false" placeholder="! Enter one rule per line&#10;||ads.example.com^&#10;example.com##.promo-banner"></textarea>
+
+        <div class="btn-row">
+          <button id="saveUserRulesBtn" class="btn btn-primary">Save &amp; Apply</button>
+          <button id="clearUserRulesBtn" class="btn btn-danger">Clear editor</button>
+          <span id="userRulesSummary" class="rules-summary"></span>
+        </div>
+
+        <div id="userRulesWarnings" class="warnings-box hidden"></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="tab-about" class="panel hidden">
+        <h1>About MS-AdBlocker</h1>
+        <p class="subtitle">Cross-browser Manifest V3 ad &amp; tracker blocker powered by compiled official AdGuard filter lists.</p>
+
+        <div class="card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Extension Version</div>
+            </div>
+            <span id="aboutVersion" class="badge-pill pill-green">1.0.0</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Filters Compiled</div>
+            </div>
+            <span id="aboutCompiledAt" class="setting-desc">—</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Active Static Rules</div>
+            </div>
+            <span id="aboutRuleCount" class="setting-desc">0</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Privacy Guarantee</div>
+              <div class="setting-desc">100% local filtering. Zero telemetry, zero analytics, zero remote code execution.</div>
+            </div>
+            <span class="badge-pill pill-green">Local only</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
