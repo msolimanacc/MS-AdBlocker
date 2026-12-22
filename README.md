@@ -1,5 +1,7 @@
 # MS-AdBlocker
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-msolimanacc-ea4aaa?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/msolimanacc)
+
 A cross-browser **Manifest V3** ad & tracker blocker modeled on the **AdGuard Browser Extension**, built with zero-dependency Vanilla ES Modules and a Python 3.14 filter-list compiler that bundles official AdGuard filter lists for both **Chromium** (Chrome, Edge, Brave, Opera) and **Firefox**.
 
 ## Features
@@ -88,3 +90,7 @@ python3 -m unittest discover -s tests -v
 # Run live end-to-end test suite in Mozilla Firefox via geckodriver
 python3 tests/test_firefox_e2e.py
 ```
+
+## Support
+
+If you find MS-AdBlocker useful, consider supporting development via [GitHub Sponsors](https://github.com/sponsors/msolimanacc).
