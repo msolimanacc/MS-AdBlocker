@@ -1,0 +1,95 @@
+name: Build & Publish Docker Image to GHCR
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: msolimanacc/ms-adblocker
+
+jobs:
+  test:
+    name: Validate Extension & .NET 10 MVC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python build dependencies
+        run: python3 -m pip install --upgrade pip pillow cryptography
+
+      - name: Run Python unit & packaging tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build & export extension packages for MVC
+        run: python3 scripts/build.py --offline --sync-web
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build ASP.NET Core 10 MVC app
+        run: dotnet build web/MSAdBlocker.Web/MSAdBlocker.Web.csproj -c Release
+
+  docker:
+    name: Build & Push Image to GHCR
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          labels: |
+            org.opencontainers.image.title=MS-AdBlocker
+            org.opencontainers.image.description=Cross-browser MV3 Ad & Tracker Blocker download portal (.NET 10 MVC)
+            org.opencontainers.image.source=https://github.com/msolimanacc/MS-AdBlocker
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          secrets: |
+            crx_key=${{ secrets.CRX_PRIVATE_KEY_PEM }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

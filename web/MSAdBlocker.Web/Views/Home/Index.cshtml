@@ -1,0 +1,369 @@
+@model LandingPageViewModel
+@{
+    ViewData["Title"] = "Fast, Private Ad Blocking for Every Browser";
+    var catalog = Model.Catalog;
+    var rec = Model.RecommendedBrowser;
+    var recPrimary = rec?.PrimaryArtifact;
+    var recFallback = rec?.FallbackArtifact;
+}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="version-line">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>v@catalog.Version</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Manifest V3</span>
+        @if (catalog.TotalEnabledStaticRules > 0)
+        {
+          <span class="sep" aria-hidden="true">/</span>
+          <span>@catalog.TotalEnabledStaticRules.ToString("N0") active DNR rules</span>
+        }
+      </div>
+
+      <h1>Block ads, trackers, and popups on every browser.</h1>
+      <p class="hero-lead">
+        MS-AdBlocker packages compiled AdGuard filter lists, cosmetic hiding, Stealth Mode, a visual Element Picker, and a live Filtering Log into one lightweight local-first extension. Download signed <code>.crx</code>, <code>.xpi</code>, or unpacked <code>.zip</code> builds straight from this server.
+      </p>
+
+      @if (catalog.IsReady && rec is not null && recPrimary is not null)
+      {
+        <div class="hero-cta-group" id="heroCtaGroup" data-detected-browser="@Model.DetectedBrowserId">
+          <a id="heroPrimaryBtn"
+             class="btn btn-primary btn-lg"
+             href="@recPrimary.DownloadRoute"
+             data-browser-btn="@rec.Id">
+            Download for <span id="heroBrowserName">@rec.ShortName</span> (.<span id="heroPrimaryExt">@recPrimary.Format</span>)
+          </a>
+          @if (recFallback is not null)
+          {
+            <a id="heroFallbackBtn"
+               class="btn btn-secondary btn-lg"
+               href="@recFallback.DownloadRoute">
+              Unpacked .@recFallback.Format
+            </a>
+          }
+          <a class="hero-all-link" href="#downloads">All browsers</a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label">Extension ID</span>
+            <button type="button" class="copy-chip" data-copy="@catalog.ExtensionId" title="Copy Extension ID">
+              <code>@catalog.ExtensionId</code>
+              <span class="copy-state">Copy</span>
+            </button>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Gecko ID</span>
+            <code class="meta-plain">@catalog.GeckoId</code>
+          </div>
+        </div>
+      }
+      else
+      {
+        <div class="notice notice-warn">
+          <strong>Packages not built yet.</strong> Run <code>python3 scripts/build.py --offline --sync-web</code> to populate <code>wwwroot/dl/</code>.
+        </div>
+      }
+    </div>
+
+    <div class="hero-visual" aria-label="Interactive MS-AdBlocker popup preview">
+      <div class="popup-mock" id="popupMock" data-protected="true">
+        <div class="mock-topbar">
+          <div class="mock-brand">
+            <img src="~/images/icon-32.png" width="20" height="20" alt="" aria-hidden="true" />
+            <span>MS-AdBlocker</span>
+          </div>
+          <span class="mock-pill" id="mockModePill">Live Demo</span>
+        </div>
+
+        <div class="mock-site">news.example.com</div>
+
+        <button type="button" id="mockShieldBtn" class="mock-shield" aria-pressed="true" aria-label="Toggle demo shield protection">
+          <span class="mock-shield-ring">
+            <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+              <path d="M32 4L56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13L32 4z" fill="currentColor" />
+              <path id="mockShieldGlyph" d="M22 33l7 7 14-15" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </button>
+
+        <div class="mock-status" id="mockStatusText">Protection is enabled</div>
+
+        <div class="mock-stats">
+          <div class="mock-stat">
+            <span class="mock-stat-val" id="mockPageCount">14</span>
+            <span class="mock-stat-label">Blocked on this page</span>
+          </div>
+          <div class="mock-stat">
+            <span class="mock-stat-val" id="mockTotalCount">18,420</span>
+            <span class="mock-stat-label">Total blocked</span>
+          </div>
+        </div>
+
+        <div class="mock-actions">
+          <div class="mock-row">
+            <span>Block ads on this website</span>
+            <span class="mock-chev" aria-hidden="true">&rsaquo;</span>
+          </div>
+          <div class="mock-row">
+            <span>Open Filtering Log</span>
+            <span class="mock-chev" aria-hidden="true">&rsaquo;</span>
+          </div>
+          <div class="mock-row">
+            <span>Pause for 30 seconds</span>
+            <span class="mock-chev" aria-hidden="true">&rsaquo;</span>
+          </div>
+        </div>
+
+        <p class="mock-caption">Click the shield to toggle protection preview.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (catalog.IsReady)
+{
+  <section id="downloads" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Download for your browser</h2>
+        <p>Every package is built directly from the verified MV3 source and served from <code>/wwwroot/dl/{browser}/</code> with SHA-256 checksums.</p>
+      </div>
+
+      <div class="browser-tabs" role="tablist" aria-label="Supported browsers">
+        @foreach (var browser in catalog.Browsers)
+        {
+          var isSelected = browser.Id == (rec?.Id ?? "chrome");
+          <button type="button"
+                  role="tab"
+                  id="tab-@browser.Id"
+                  class="browser-tab @(isSelected ? "active" : "")"
+                  aria-selected="@(isSelected ? "true" : "false")"
+                  aria-controls="panel-@browser.Id"
+                  data-browser-tab="@browser.Id"
+                  data-browser-short="@browser.ShortName"
+                  data-primary-url="@browser.PrimaryArtifact?.DownloadRoute"
+                  data-primary-ext="@browser.PrimaryArtifact?.Format"
+                  data-fallback-url="@browser.FallbackArtifact?.DownloadRoute"
+                  data-fallback-ext="@browser.FallbackArtifact?.Format">
+            <span class="tab-name">@browser.ShortName</span>
+            <span class="tab-meta">@browser.Engine</span>
+          </button>
+        }
+      </div>
+
+      <div class="browser-panels">
+        @foreach (var browser in catalog.Browsers)
+        {
+          var isSelected = browser.Id == (rec?.Id ?? "chrome");
+          <article id="panel-@browser.Id"
+                   role="tabpanel"
+                   aria-labelledby="tab-@browser.Id"
+                   class="download-panel @(isSelected ? "" : "hidden")"
+                   data-browser-panel="@browser.Id">
+            <div class="panel-top">
+              <div>
+                <h3>@browser.Name <span class="engine-badge">@browser.Engine @browser.MinVersion</span></h3>
+                <p class="panel-tagline">@browser.Tagline</p>
+              </div>
+              <div class="panel-buttons">
+                @if (browser.PrimaryArtifact is not null)
+                {
+                  <a class="btn btn-primary" href="@browser.PrimaryArtifact.DownloadRoute">
+                    Download .@browser.PrimaryArtifact.Format.ToUpperInvariant()
+                    <span class="btn-size">@browser.PrimaryArtifact.FormattedSize</span>
+                  </a>
+                }
+                @if (browser.FallbackArtifact is not null)
+                {
+                  <a class="btn btn-secondary" href="@browser.FallbackArtifact.DownloadRoute">
+                    Download .@browser.FallbackArtifact.Format.ToUpperInvariant()
+                    <span class="btn-size">@browser.FallbackArtifact.FormattedSize</span>
+                  </a>
+                }
+              </div>
+            </div>
+
+            <div class="artifact-table">
+              @if (browser.PrimaryArtifact is not null)
+              {
+                <div class="artifact-row">
+                  <div class="artifact-col-main">
+                    <span class="format-pill format-primary">.@browser.PrimaryArtifact.Format</span>
+                    <div>
+                      <strong>@browser.PrimaryArtifact.FileName</strong>
+                      <div class="artifact-path">
+                        Direct URL: <a href="@browser.PrimaryArtifact.RelativeUrl">@browser.PrimaryArtifact.RelativeUrl</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="artifact-col-hash">
+                    <span class="meta-label">SHA-256</span>
+                    <button type="button" class="copy-chip hash-chip" data-copy="@browser.PrimaryArtifact.Sha256" title="Copy SHA-256 checksum">
+                      <code>@browser.PrimaryArtifact.Sha256[..16]…@browser.PrimaryArtifact.Sha256[^8..]</code>
+                      <span class="copy-state">Copy</span>
+                    </button>
+                  </div>
+                </div>
+              }
+              @if (browser.FallbackArtifact is not null)
+              {
+                <div class="artifact-row">
+                  <div class="artifact-col-main">
+                    <span class="format-pill">.@browser.FallbackArtifact.Format</span>
+                    <div>
+                      <strong>@browser.FallbackArtifact.FileName</strong>
+                      <div class="artifact-path">
+                        Direct URL: <a href="@browser.FallbackArtifact.RelativeUrl">@browser.FallbackArtifact.RelativeUrl</a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="artifact-col-hash">
+                    <span class="meta-label">SHA-256</span>
+                    <button type="button" class="copy-chip hash-chip" data-copy="@browser.FallbackArtifact.Sha256" title="Copy SHA-256 checksum">
+                      <code>@browser.FallbackArtifact.Sha256[..16]…@browser.FallbackArtifact.Sha256[^8..]</code>
+                      <span class="copy-state">Copy</span>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (browser.SupportsUpdatesXml)
+            {
+              <div class="enterprise-bar">
+                <span class="enterprise-label">Enterprise / self-hosted update URL:</span>
+                <button type="button" class="copy-chip" data-copy="@Model.UpdatesXmlUrl">
+                  <code>@Model.UpdatesXmlUrl</code>
+                  <span class="copy-state">Copy</span>
+                </button>
+                <a class="enterprise-link" href="/dl/updates.xml">View XML</a>
+              </div>
+            }
+
+            <div class="security-note">
+              <strong>Browser install policy:</strong> @browser.SecurityNote
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>How to install</h2>
+        <p>Step-by-step instructions synced with the browser tab you selected above.</p>
+      </div>
+
+      @foreach (var browser in catalog.Browsers)
+      {
+        var isSelected = browser.Id == (rec?.Id ?? "chrome");
+        <div class="install-panel @(isSelected ? "" : "hidden")" data-install-panel="@browser.Id">
+          <div class="install-grid">
+            @foreach (var method in browser.InstallMethods)
+            {
+              <div class="install-block">
+                <div class="install-block-head">
+                  <h3>@method.Title</h3>
+                  <span class="method-badge">@method.Badge</span>
+                </div>
+                <ol class="step-list">
+                  @foreach (var step in method.Steps)
+                  {
+                    <li>@step</li>
+                  }
+                </ol>
+                @if (!string.IsNullOrEmpty(method.CodeSnippet))
+                {
+                  <div class="code-box">
+                    <code>@method.CodeSnippet</code>
+                    <button type="button" class="btn btn-sm btn-secondary" data-copy="@method.CodeSnippet">
+                      <span class="copy-state">Copy</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Compiled AdGuard filter lists</h2>
+        <p>Zero runtime downloads, zero remote code. Every rule is compiled at build time into native Manifest V3 rulesets.</p>
+      </div>
+
+      <div class="rules-list">
+        @foreach (var rs in catalog.Rulesets)
+        {
+          <div class="rule-row">
+            <div class="rule-main">
+              <div class="rule-title">
+                <strong>@rs.Name</strong>
+                @if (rs.DefaultEnabled)
+                {
+                  <span class="rule-state rule-on">Enabled by default</span>
+                }
+                else
+                {
+                  <span class="rule-state rule-off">Optional</span>
+                }
+              </div>
+              <p>@rs.Description</p>
+            </div>
+            <div class="rule-numbers">
+              <div>
+                <strong>@rs.NetworkRuleCount.ToString("N0")</strong>
+                <span>DNR rules</span>
+              </div>
+              <div>
+                <strong>@((rs.CosmeticGenericCount + rs.CosmeticDomainCount).ToString("N0"))</strong>
+                <span>Cosmetic</span>
+              </div>
+              <div>
+                <strong>@rs.ScriptletsKept.ToString("N0")</strong>
+                <span>Scriptlets</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="capabilities-grid">
+        <div class="cap-item">
+          <h3>Cosmetic hiding &amp; collapse</h3>
+          <p>Applies generic and domain CSS rules at document start and collapses leftover blank ad containers without jank.</p>
+        </div>
+        <div class="cap-item">
+          <h3>Visual Element Picker</h3>
+          <p>Click any unwanted banner, sticky bar, or overlay, adjust selection scope with a slider, preview live, and block permanently.</p>
+        </div>
+        <div class="cap-item">
+          <h3>Stealth Mode privacy</h3>
+          <p>Strips tracking parameters like <code>utm_*</code>, <code>fbclid</code>, and <code>gclid</code>, blocks ping beacons, and sends DNT/GPC headers.</p>
+        </div>
+        <div class="cap-item">
+          <h3>Live Filtering Log</h3>
+          <p>Inspect blocked, allowed, cosmetic, and scriptlet events per tab in real time with one-click block or allowlist rules.</p>
+        </div>
+        <div class="cap-item">
+          <h3>Toolbar icon everywhere</h3>
+          <p>Uses extension-root-relative icon assets and Firefox's <code>default_area: "navbar"</code> so the shield stays visible on every toolbar.</p>
+        </div>
+        <div class="cap-item">
+          <h3>100% local &amp; private</h3>
+          <p>No accounts, no cloud sync, no telemetry. All settings, custom rules, and blocked counters stay strictly on your device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+}

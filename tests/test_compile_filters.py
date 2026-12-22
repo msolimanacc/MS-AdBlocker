@@ -127,6 +127,23 @@ class TestNetworkRuleParser(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertIsNone(cf.parse_network_rule(line, 1))
 
+    def test_rejects_invalid_url_filters_and_exception_markers(self) -> None:
+        samples = [
+            "||*.exaapi.com^",
+            "@@||*optout$domain=smartadserver.com",
+            "||*status",
+            "|",
+            "||",
+            "|||",
+            "||example.com/has space",
+            "titulky.com#@%#//scriptlet('ubo-set', 'xmxalr', '')",
+            "example.com#@$#.ad { display: none; }",
+            "example.com#$?#.ad { display: none; }",
+        ]
+        for line in samples:
+            with self.subTest(line=line):
+                self.assertIsNone(cf.parse_network_rule(line, 1))
+
 
 class TestCosmeticAndScriptletParsers(unittest.TestCase):
     def test_generic_cosmetic(self) -> None:
@@ -206,6 +223,24 @@ class TestCompileAllOffline(unittest.TestCase):
             "condition": {"urlFilter": "||x.com^", "resourceTypes": ["webtransport"]},
         }
         self.assertTrue(cf.validate_dnr_rule(bad))
+
+    def test_validate_rejects_invalid_url_filters(self) -> None:
+        bad_filters = [
+            "||*.exaapi.com^",
+            "||*optout",
+            "||",
+            "|",
+            "||example.com/a b",
+        ]
+        for uf in bad_filters:
+            with self.subTest(urlFilter=uf):
+                bad = {
+                    "id": 1,
+                    "priority": 1,
+                    "action": {"type": "block"},
+                    "condition": {"urlFilter": uf, "resourceTypes": ["script"]},
+                }
+                self.assertTrue(cf.validate_dnr_rule(bad))
 
 
 if __name__ == "__main__":

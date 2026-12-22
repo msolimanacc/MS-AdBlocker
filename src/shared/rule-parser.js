@@ -131,6 +131,10 @@ function parseScriptletArgs(raw) {
 
 function parseNetworkLine(rawLine, ruleId) {
   let line = rawLine.trim();
+  const nonNetworkMarkers = ["#@%#", "#$#", "#@$#", "#$?#", "#@$?#", "$$", "$@$"];
+  if (nonNetworkMarkers.some((tok) => line.includes(tok))) {
+    return { error: "Unsupported non-network filter syntax" };
+  }
   let isException = false;
   if (line.startsWith("@@")) {
     isException = true;
@@ -245,6 +249,15 @@ function parseNetworkLine(rawLine, ruleId) {
     }
     if (!isAscii(trimmedPattern)) {
       return { error: "Non-ASCII urlFilter is not supported" };
+    }
+    if (trimmedPattern.startsWith("||*")) {
+      return { error: "Domain anchor cannot be followed by wildcard (||* is unsupported in MV3)" };
+    }
+    if (trimmedPattern === "|" || trimmedPattern === "||" || trimmedPattern === "|||") {
+      return { error: "Incomplete URL anchor in urlFilter" };
+    }
+    if (/[\s\x00-\x1f\x7f]/.test(trimmedPattern)) {
+      return { error: "urlFilter cannot contain whitespace or control characters" };
     }
     urlFilter = trimmedPattern;
   }

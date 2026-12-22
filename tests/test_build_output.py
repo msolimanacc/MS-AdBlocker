@@ -32,12 +32,23 @@ class TestBuildOutput(unittest.TestCase):
 
         self.assertEqual(chrome_manifest["manifest_version"], 3)
         self.assertEqual(chrome_manifest["background"]["service_worker"], "background/service-worker.js")
+        self.assertNotIn("default_area", chrome_manifest.get("action", {}))
         self.assertNotIn("declarativeNetRequestFeedback", chrome_manifest["permissions"])
 
         self.assertEqual(firefox_manifest["manifest_version"], 3)
         self.assertEqual(firefox_manifest["background"]["scripts"], ["background/service-worker.js"])
+        self.assertEqual(firefox_manifest["action"]["default_area"], "navbar")
         self.assertEqual(firefox_manifest["browser_specific_settings"]["gecko"]["id"], "ms-adblocker@local")
         self.assertNotIn("declarativeNetRequestFeedback", firefox_manifest["permissions"])
+
+        stats_js = (firefox_dir / "background" / "stats-log.js").read_text(encoding="utf-8")
+        self.assertIn('"/icons/icon-16.png"', stats_js)
+        self.assertNotIn('"icons/icon-16.png"', stats_js)
+
+        self.assertTrue(Path(res["targets"]["chrome"]["crx"]).exists())
+        self.assertTrue(Path(res["targets"]["firefox"]["xpi"]).exists())
+        self.assertTrue(Path(res["updatesXml"]).exists())
+        self.assertTrue((ROOT / "dist" / "catalog.json").exists())
 
         for target in ("chrome", "firefox"):
             zip_path = Path(res["targets"][target]["zip"])

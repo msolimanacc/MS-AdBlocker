@@ -1,0 +1,16 @@
+.git
+.github
+keys
+*.pem
+dist
+filters/cache
+src/rules
+web/**/bin
+web/**/obj
+web/MSAdBlocker.Web/wwwroot/dl
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.DS_Store
+*.log

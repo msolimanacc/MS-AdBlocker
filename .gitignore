@@ -1,6 +1,11 @@
 dist/
 filters/cache/
 src/rules/
+keys/
+*.pem
+web/**/bin/
+web/**/obj/
+web/MSAdBlocker.Web/wwwroot/dl/
 __pycache__/
 *.pyc
 *.pyo

@@ -23,17 +23,17 @@ function enqueue(fn) {
 }
 
 const ACTIVE_ICONS = {
-  16: "icons/icon-16.png",
-  32: "icons/icon-32.png",
-  48: "icons/icon-48.png",
-  128: "icons/icon-128.png",
+  16: "/icons/icon-16.png",
+  32: "/icons/icon-32.png",
+  48: "/icons/icon-48.png",
+  128: "/icons/icon-128.png",
 };
 
 const PAUSED_ICONS = {
-  16: "icons/icon-paused-16.png",
-  32: "icons/icon-paused-32.png",
-  48: "icons/icon-paused-48.png",
-  128: "icons/icon-paused-128.png",
+  16: "/icons/icon-paused-16.png",
+  32: "/icons/icon-paused-32.png",
+  48: "/icons/icon-paused-48.png",
+  128: "/icons/icon-paused-128.png",
 };
 
 /** Ensure session storage exists (fallback to local if browser lacks storage.session). */
@@ -183,10 +183,17 @@ export async function updateTabBadge(tabId, settings) {
     const hostname = filterable ? extractHostname(tab.url) : "";
     const active = filterable ? isSiteProtected(hostname, settings) : Boolean(settings?.enabled);
 
-    await api.action.setIcon({
-      tabId,
-      path: active ? ACTIVE_ICONS : PAUSED_ICONS,
-    });
+    try {
+      await api.action.setIcon({
+        tabId,
+        path: active ? ACTIVE_ICONS : PAUSED_ICONS,
+      });
+    } catch (err) {
+      const msg = String(err?.message || err);
+      if (!msg.includes("No tab with id") && !msg.includes("Invalid tab ID")) {
+        console.warn("MS-AdBlocker: setIcon failed", err);
+      }
+    }
 
     const showCount = settings?.ui?.showBadgeCount !== false;
     if (!showCount || !filterable) {
@@ -199,6 +206,9 @@ export async function updateTabBadge(tabId, settings) {
       tabId,
       color: active ? "#67B279" : "#8E959E",
     });
+    if (api.action.setBadgeTextColor) {
+      await api.action.setBadgeTextColor({ tabId, color: "#FFFFFF" });
+    }
     await api.action.setBadgeText({
       tabId,
       text: active && count > 0 ? formatCount(count) : "",

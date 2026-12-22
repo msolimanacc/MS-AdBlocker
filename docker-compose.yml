@@ -1,0 +1,10 @@
+services:
+  web:
+    image: ghcr.io/msolimanacc/ms-adblocker:latest
+    container_name: ms-adblocker-web
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped

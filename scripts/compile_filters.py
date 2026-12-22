@@ -199,6 +199,17 @@ def _normalize_domain(raw: str) -> str | None:
     return d
 
 
+def _is_valid_url_filter(uf: str) -> bool:
+    """Validate DNR urlFilter against Chromium indexed_rule.cc and Firefox constraints."""
+    if not isinstance(uf, str) or not uf or not uf.isascii():
+        return False
+    if uf.startswith("||*") or uf in ("|", "||", "|||"):
+        return False
+    if any(ord(c) < 0x20 or ord(c) == 0x7F or c.isspace() for c in uf):
+        return False
+    return True
+
+
 def _normalize_url_filter(pattern: str) -> str | None:
     """Normalize a DNR urlFilter pattern to strict ASCII; reject regexes."""
     p = pattern.strip()
@@ -206,6 +217,10 @@ def _normalize_url_filter(pattern: str) -> str | None:
         return None
     # Reject regex rules (/.../)
     if len(p) >= 2 and p.startswith("/") and p.endswith("/"):
+        return None
+    if p.startswith("||*") or p in ("|", "||", "|||"):
+        return None
+    if any(ord(c) < 0x20 or ord(c) == 0x7F or c.isspace() for c in p):
         return None
     if p.isascii():
         return p
@@ -228,7 +243,7 @@ def _normalize_url_filter(pattern: str) -> str | None:
             except UnicodeError:
                 return None
             candidate = prefix + host_ascii + tail
-            if candidate.isascii():
+            if _is_valid_url_filter(candidate):
                 return candidate
     return None
 
@@ -314,7 +329,10 @@ def parse_network_rule(raw_line: str, rule_id: int) -> dict[str, Any] | None:
     if not line or line.startswith("!") or line.startswith("["):
         return None
     # Skip cosmetic, scriptlet, and HTML filtering rules
-    if any(tok in line for tok in ("##", "#@#", "#?#", "#@?#", "#%#", "#$#", "$$", "$@$")):
+    if any(
+        tok in line
+        for tok in ("##", "#@#", "#?#", "#@?#", "#%#", "#@%#", "#$#", "#@$#", "#$?#", "#@$?#", "$$", "$@$")
+    ):
         return None
 
     is_exception = False
@@ -694,7 +712,7 @@ def validate_dnr_rule(rule: dict[str, Any]) -> list[str]:
 
     if "urlFilter" in condition:
         uf = condition["urlFilter"]
-        if not isinstance(uf, str) or not uf or not uf.isascii():
+        if not _is_valid_url_filter(uf):
             errors.append(f"invalid urlFilter: {uf!r}")
 
     if "resourceTypes" in condition:

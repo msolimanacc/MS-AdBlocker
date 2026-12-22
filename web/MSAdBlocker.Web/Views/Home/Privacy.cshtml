@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Privacy Policy";
+    var catalog = ViewData["Catalog"] as CatalogSnapshot;
+}
+
+<section class="section">
+  <div class="container prose-container">
+    <h1>Privacy Policy</h1>
+    <p class="prose-lead">MS-AdBlocker is engineered to run completely locally inside your browser. Your browsing activity never leaves your device.</p>
+
+    <h2>Data collected</h2>
+    <p><strong>None.</strong> MS-AdBlocker does not collect, store on external servers, sell, or share personal data, browsing history, IP addresses, or usage analytics.</p>
+
+    <h2>Local storage</h2>
+    <p>All preferences—including enabled filter lists, allowlisted domains, custom user rules, Stealth Mode toggles, theme choice, and blocked-request counters—are saved solely in your browser's local extension storage (<code>storage.local</code> and <code>storage.session</code>). You can export or reset this data at any time from the extension Settings page.</p>
+
+    <h2>Network requests &amp; remote code</h2>
+    <p>All filtering rulesets, cosmetic stylesheets, and scriptlets are compiled and bundled inside the extension package itself. MS-AdBlocker executes zero remote code and makes zero background telemetry calls.</p>
+
+    <h2>Permissions used</h2>
+    <ul>
+      <li><strong>declarativeNetRequest / WithHostAccess:</strong> Blocks known ad, tracker, and phishing requests and applies URL tracking-parameter cleanup natively.</li>
+      <li><strong>storage:</strong> Persists local settings, allowlist entries, custom rules, and counters.</li>
+      <li><strong>tabs:</strong> Reads the active tab's URL to display per-site protection state and tab badge counts.</li>
+      <li><strong>scripting:</strong> Launches the visual Element Picker on user demand and injects bundled scriptlets on protected sites.</li>
+      <li><strong>webRequest (read-only):</strong> Populates the live Filtering Log and badge counts.</li>
+      <li><strong>contextMenus &amp; alarms:</strong> Provides right-click quick actions and automatic resume after "Pause for 30 seconds".</li>
+    </ul>
+
+    @if (catalog is not null && catalog.IsReady)
+    {
+      <p class="prose-meta">Current release: v@catalog.Version &middot; Gecko ID: <code>@catalog.GeckoId</code></p>
+    }
+
+    <p><a class="btn btn-secondary" href="/">Back to downloads</a></p>
+  </div>
+</section>
