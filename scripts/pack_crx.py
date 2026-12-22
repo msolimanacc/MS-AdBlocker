@@ -266,6 +266,10 @@ def pack_xpi(zip_path: Path, xpi_path: Path) -> dict[str, Any]:
         raise ValueError("XPI manifest missing browser_specific_settings.gecko.id")
     if manifest.get("action", {}).get("default_area") != "navbar":
         raise ValueError("XPI manifest missing action.default_area='navbar'")
+    dcp = manifest.get("browser_specific_settings", {}).get("gecko", {}).get("data_collection_permissions")
+    required = dcp.get("required") if isinstance(dcp, dict) else None
+    if not isinstance(required, list) or not required or not all(isinstance(item, str) and item for item in required):
+        raise ValueError("XPI manifest missing browser_specific_settings.gecko.data_collection_permissions.required")
 
     return {
         "xpiPath": str(xpi_path),

@@ -39,6 +39,12 @@ class TestBuildOutput(unittest.TestCase):
         self.assertEqual(firefox_manifest["background"]["scripts"], ["background/service-worker.js"])
         self.assertEqual(firefox_manifest["action"]["default_area"], "navbar")
         self.assertEqual(firefox_manifest["browser_specific_settings"]["gecko"]["id"], "ms-adblocker@local")
+        self.assertEqual(firefox_manifest["browser_specific_settings"]["gecko"]["strict_min_version"], "140.0")
+        self.assertEqual(
+            firefox_manifest["browser_specific_settings"]["gecko"]["data_collection_permissions"],
+            {"required": ["none"]},
+        )
+        self.assertEqual(firefox_manifest["browser_specific_settings"]["gecko_android"]["strict_min_version"], "142.0")
         self.assertNotIn("declarativeNetRequestFeedback", firefox_manifest["permissions"])
 
         stats_js = (firefox_dir / "background" / "stats-log.js").read_text(encoding="utf-8")

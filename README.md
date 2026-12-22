@@ -14,6 +14,20 @@ A cross-browser **Manifest V3** ad & tracker blocker modeled on the **AdGuard Br
 - **Settings Dashboard:** General (theme, badge, stats, JSON export/import), Filters, Stealth Mode (`utm_*`/`fbclid`/`gclid` stripping, Referer hiding, DNT/GPC, ping blocking), Allowlist (with Inverted mode), User Rules editor (live syntax validation), and About.
 - **Live Filtering Log:** Real-time blocked/allowed/cosmetic/scriptlet event stream filterable by tab, status, resource type, and search query, with 1-click Block / Unblock / Allowlist actions.
 
+## Screenshots
+
+| Popup & Protection Overview | Filter Categories |
+| :---: | :---: |
+| ![MS-AdBlocker Popup](docs/screenshots/popup.png)<br>*Quick shield toggle, per-site & total blocked counters, Element Picker, Filtering Log, and 30-second pause.* | ![Filter Categories](docs/screenshots/filters.png)<br>*Manage compiled official AdGuard filter categories for Ads, Privacy, Annoyances, Security, and Social Widgets.* |
+
+| Stealth Mode (Dark Theme) | Live Filtering Log |
+| :---: | :---: |
+| ![Stealth Mode (Dark Theme)](docs/screenshots/stealth-dark.png)<br>*Strip tracking URL parameters, hide Referer, send DNT/GPC, and block ping beacons.* | ![Live Filtering Log](docs/screenshots/filtering-log.png)<br>*Inspect requests in real time with one-click domain blocking, unblocking, and allowlisting.* |
+
+### Visual Element Picker
+![Visual Element Picker](docs/screenshots/element-picker.png)
+*Isolated Shadow DOM picker with parent/child slider, CSS selector match count, live preview, and instant blocking.*
+
 ## Build & Package (Python 3.12+ / Pillow / cryptography)
 
 ```bash
@@ -69,7 +83,7 @@ Endpoints:
 
 ## Load in Browser
 
-### Firefox (128+)
+### Firefox (140+)
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and select `dist/ms-adblocker-firefox.xpi` (or `dist/firefox/manifest.json`).
 3. Firefox MV3 is configured with `"action": { "default_area": "navbar" }` and extension-root-relative `/icons/` paths so the emerald shield icon appears directly on the toolbar.

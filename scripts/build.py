@@ -52,8 +52,14 @@ def build_manifest(base: dict[str, Any], target: str, dev: bool = False) -> dict
         m["browser_specific_settings"] = {
             "gecko": {
                 "id": "ms-adblocker@local",
-                "strict_min_version": "128.0",
-            }
+                "strict_min_version": "140.0",
+                "data_collection_permissions": {
+                    "required": ["none"],
+                },
+            },
+            "gecko_android": {
+                "strict_min_version": "142.0",
+            },
         }
     else:
         raise ValueError(f"Unsupported target: {target}")
@@ -83,9 +89,16 @@ def validate_dist(dist_dir: Path, target: str) -> list[str]:
             errors.append("firefox: background.scripts missing")
         if m.get("action", {}).get("default_area") != "navbar":
             errors.append("firefox: action.default_area must be 'navbar' so icon is visible on toolbar")
-        gecko_id = m.get("browser_specific_settings", {}).get("gecko", {}).get("id")
+        gecko = m.get("browser_specific_settings", {}).get("gecko", {})
+        gecko_id = gecko.get("id")
         if not gecko_id:
             errors.append("firefox: browser_specific_settings.gecko.id missing")
+        dcp = gecko.get("data_collection_permissions")
+        req = dcp.get("required") if isinstance(dcp, dict) else None
+        if not isinstance(req, list) or not req or not all(isinstance(item, str) and item for item in req):
+            errors.append("firefox: browser_specific_settings.gecko.data_collection_permissions.required missing or empty")
+        if not m.get("browser_specific_settings", {}).get("gecko_android", {}).get("strict_min_version"):
+            errors.append("firefox: browser_specific_settings.gecko_android.strict_min_version missing")
 
     # Verify icons exist with exact pixel dimensions
     for key in ("icons",):
@@ -270,7 +283,7 @@ def _build_catalog(
             "id": "firefox",
             "name": "Mozilla Firefox",
             "engine": "Gecko",
-            "minVersion": "128+",
+            "minVersion": "140+",
             "primary": _resolve(
                 "firefox",
                 firefox_xpi,

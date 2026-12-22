@@ -66,6 +66,7 @@ class TestPackCrx(unittest.TestCase):
             tmp_dir = Path(tmp)
             good_zip = tmp_dir / "good.zip"
             bad_zip = tmp_dir / "bad.zip"
+            missing_dcp_zip = tmp_dir / "missing_dcp.zip"
             self._make_sample_zip(
                 good_zip,
                 {
@@ -73,7 +74,12 @@ class TestPackCrx(unittest.TestCase):
                     "name": "MS-AdBlocker",
                     "version": "1.0.0",
                     "action": {"default_area": "navbar"},
-                    "browser_specific_settings": {"gecko": {"id": "ms-adblocker@local"}},
+                    "browser_specific_settings": {
+                        "gecko": {
+                            "id": "ms-adblocker@local",
+                            "data_collection_permissions": {"required": ["none"]},
+                        }
+                    },
                 },
             )
             self._make_sample_zip(
@@ -85,12 +91,24 @@ class TestPackCrx(unittest.TestCase):
                     "browser_specific_settings": {"gecko": {"id": "ms-adblocker@local"}},
                 },
             )
+            self._make_sample_zip(
+                missing_dcp_zip,
+                {
+                    "manifest_version": 3,
+                    "name": "MS-AdBlocker",
+                    "version": "1.0.0",
+                    "action": {"default_area": "navbar"},
+                    "browser_specific_settings": {"gecko": {"id": "ms-adblocker@local"}},
+                },
+            )
 
             xpi_info = pack_crx.pack_xpi(good_zip, tmp_dir / "good.xpi")
             self.assertEqual(xpi_info["geckoId"], "ms-adblocker@local")
 
             with self.assertRaises(ValueError):
                 pack_crx.pack_xpi(bad_zip, tmp_dir / "bad.xpi")
+            with self.assertRaises(ValueError):
+                pack_crx.pack_xpi(missing_dcp_zip, tmp_dir / "missing_dcp.xpi")
 
     def test_updates_xml_is_valid_gupdate(self) -> None:
         ext_id = "a" * 32
