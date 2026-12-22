@@ -132,4 +132,63 @@
       }
     });
   }
+
+  // 5. Screenshot Lightbox
+  const triggers = Array.from(document.querySelectorAll("[data-lightbox-index]"));
+  const lightbox = document.getElementById("screenshotLightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxPrev = document.getElementById("lightboxPrev");
+  const lightboxNext = document.getElementById("lightboxNext");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  if (lightbox && lightboxImg && triggers.length > 0 && typeof lightbox.showModal === "function") {
+    let currentIndex = 0;
+
+    function renderSlide(index) {
+      currentIndex = (index + triggers.length) % triggers.length;
+      const btn = triggers[currentIndex];
+      const src = btn.getAttribute("data-lightbox-src") || "";
+      const title = btn.getAttribute("data-lightbox-title") || "";
+      const caption = btn.getAttribute("data-lightbox-caption") || "";
+      lightboxImg.src = src;
+      lightboxImg.alt = title;
+      if (lightboxTitle) lightboxTitle.textContent = title;
+      if (lightboxCaption) lightboxCaption.textContent = caption;
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        renderSlide(idx);
+        lightbox.showModal();
+      });
+    });
+
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener("click", () => renderSlide(currentIndex - 1));
+    }
+    if (lightboxNext) {
+      lightboxNext.addEventListener("click", () => renderSlide(currentIndex + 1));
+    }
+    if (lightboxClose) {
+      lightboxClose.addEventListener("click", () => lightbox.close());
+    }
+
+    // Fallback backdrop dismiss for browsers without closedby="any"
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.close();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.open) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        renderSlide(currentIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        renderSlide(currentIndex + 1);
+      }
+    });
+  }
 })();
