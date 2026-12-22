@@ -77,6 +77,12 @@ def validate_dist(dist_dir: Path, target: str) -> list[str]:
     if m.get("manifest_version") != 3:
         errors.append(f"{target}: manifest_version must be 3")
 
+    desc = m.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        errors.append(f"{target}: manifest description missing or empty")
+    elif len(desc) > 132:
+        errors.append(f"{target}: manifest description length {len(desc)} exceeds 132-character store limit")
+
     for bad in MV2_FORBIDDEN_KEYS:
         if bad in m:
             errors.append(f"{target}: forbidden MV2 key {bad}")

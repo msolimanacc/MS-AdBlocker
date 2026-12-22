@@ -31,11 +31,15 @@ class TestBuildOutput(unittest.TestCase):
         firefox_manifest = json.loads((firefox_dir / "manifest.json").read_text(encoding="utf-8"))
 
         self.assertEqual(chrome_manifest["manifest_version"], 3)
+        self.assertGreater(len(chrome_manifest["description"]), 0)
+        self.assertLessEqual(len(chrome_manifest["description"]), 132)
         self.assertEqual(chrome_manifest["background"]["service_worker"], "background/service-worker.js")
         self.assertNotIn("default_area", chrome_manifest.get("action", {}))
         self.assertNotIn("declarativeNetRequestFeedback", chrome_manifest["permissions"])
 
         self.assertEqual(firefox_manifest["manifest_version"], 3)
+        self.assertGreater(len(firefox_manifest["description"]), 0)
+        self.assertLessEqual(len(firefox_manifest["description"]), 132)
         self.assertEqual(firefox_manifest["background"]["scripts"], ["background/service-worker.js"])
         self.assertEqual(firefox_manifest["action"]["default_area"], "navbar")
         self.assertEqual(firefox_manifest["browser_specific_settings"]["gecko"]["id"], "ms-adblocker@local")
